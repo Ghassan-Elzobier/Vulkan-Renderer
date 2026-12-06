@@ -23,9 +23,11 @@
 // prints the benchmark report. Then it renders the image again from frame 0 for exactly --spp
 // samples per pixel, so the saved image never depends on the timer's frame counts, and saves it.
 //
-// Usage: Ray_Tracing_Harness [--scene spheres|grid|triangles] [--obj file.obj] [--spp N]
-//                            [--out file.png|file.ppm] [--size WIDTHxHEIGHT] [--skip-timing]
-// --obj traces that model on the ground instead of the built-in triangles (implies --scene triangles).
+// Usage: Ray_Tracing_Harness [--scene spheres|grid|triangles] [--model file.obj|file.ply] [--inside]
+//                            [--spp N] [--out file.png|file.ppm] [--size WIDTHxHEIGHT] [--skip-timing]
+// --model traces that model instead of the built-in triangles (implies --scene triangles): on the
+// ground in front of the camera, or with --inside from within it, for buildings like Sponza.
+// --obj is the old name of --model and still works.
 
 namespace {
 
@@ -36,7 +38,8 @@ constexpr uint32_t kSceneTriangles = 2;
 
 struct Options {
     std::string outPath = "harness.png";
-    std::string objPath; // empty: the built-in triangle scene
+    std::string modelPath; // empty: the built-in triangle scene
+    bool inside = false;   // view the model from inside (makeInteriorScene)
     VkExtent2D extent{800, 600}; // the window's size, so the numbers compare like with like
     uint32_t scene = 0;
     uint32_t samplesPerPixel = 1024;
@@ -67,9 +70,11 @@ Options parseOptions(int argc, char** argv) {
             if (!found) {
                 throw std::runtime_error("--scene wants spheres, grid or triangles, got '" + name + "'");
             }
-        } else if (arg == "--obj" && i + 1 < argc) {
-            options.objPath = argv[++i];
+        } else if ((arg == "--model" || arg == "--obj") && i + 1 < argc) {
+            options.modelPath = argv[++i];
             options.scene = kSceneTriangles;
+        } else if (arg == "--inside") {
+            options.inside = true;
         } else if (arg == "--spp" && i + 1 < argc) {
             const long spp = std::strtol(argv[++i], nullptr, 10);
             if (spp <= 0) {
@@ -81,6 +86,9 @@ Options parseOptions(int argc, char** argv) {
         } else {
             throw std::runtime_error("Unknown argument '" + arg + "'");
         }
+    }
+    if (options.inside && options.modelPath.empty()) {
+        throw std::runtime_error("--inside needs a --model to stand in");
     }
     return options;
 }
@@ -176,8 +184,8 @@ int main(int argc, char** argv) {
 
         // Every scene is built on the CPU and uploaded; the shader only knows how to trace it.
         Scene scene;
-        if (!options.objPath.empty()) {
-            scene = makeObjScene(options.objPath);
+        if (!options.modelPath.empty()) {
+            scene = options.inside ? makeInteriorScene(options.modelPath) : makeModelScene(options.modelPath);
         } else if (options.scene == kSceneTriangles) {
             scene = makeTriangleScene();
         } else if (options.scene == kSceneGrid) {
@@ -226,7 +234,7 @@ int main(int argc, char** argv) {
                   << ", scene: " << kSceneNames[options.scene];
         if (options.scene == kSceneTriangles) {
             std::cout << " (" << scene.triangles.size() << " triangles"
-                      << (options.objPath.empty() ? "" : ", " + options.objPath) << ")";
+                      << (options.modelPath.empty() ? "" : ", " + options.modelPath) << ")";
         }
         std::cout << "\n";
 

@@ -2,7 +2,7 @@
 // BVH's closest hit with brute force's, then prints the tree's statistics and the CPU speed-up.
 // Exits 0 when every ray agrees, 1 when any differ, 2 on an error.
 //
-// Usage: Bvh_Check [--obj file.obj] [--rays N] [--bins N]
+// Usage: Bvh_Check [--model file.obj|file.ply] [--rays N] [--bins N]   (--obj is the old name of --model)
 
 #include "scene/bvh.h"
 #include "scene/mesh.h"
@@ -105,13 +105,13 @@ uint32_t check(const std::string& name, std::vector<Triangle> triangles, uint32_
 
 int main(int argc, char** argv) {
     try {
-        std::string objPath;
+        std::string modelPath;
         uint32_t rayCount = 20000;
         int bins = BvhBuildOptions{}.binCount;
         for (int i = 1; i < argc; i++) {
             const std::string arg = argv[i];
-            if (arg == "--obj" && i + 1 < argc) {
-                objPath = argv[++i];
+            if ((arg == "--model" || arg == "--obj") && i + 1 < argc) {
+                modelPath = argv[++i];
             } else if (arg == "--rays" && i + 1 < argc) {
                 rayCount = uint32_t(std::strtoul(argv[++i], nullptr, 10));
             } else if (arg == "--bins" && i + 1 < argc) {
@@ -143,10 +143,10 @@ int main(int argc, char** argv) {
         }
         mismatches += check("clutter", clutter.triangles, rayCount, bins);
 
-        if (!objPath.empty()) {
-            Scene obj;
-            loadObj(obj, objPath, 0);
-            mismatches += check(objPath, obj.triangles, rayCount, bins);
+        if (!modelPath.empty()) {
+            Scene model;
+            loadModel(model, modelPath, 0);
+            mismatches += check(modelPath, model.triangles, rayCount, bins);
         }
 
         std::printf(mismatches == 0 ? "PASS\n" : "FAIL: %u rays disagree\n", mismatches);
