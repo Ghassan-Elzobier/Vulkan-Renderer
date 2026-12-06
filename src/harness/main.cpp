@@ -185,14 +185,18 @@ int main(int argc, char** argv) {
         } else {
             scene = makeSpheresScene();
         }
-        SceneBuffers sceneBuffers = uploadScene(device, physicalDevice, computeQueue, commandPool, scene);
+        // Build the tree before the upload: buildBvh reorders scene.triangles into leaf order,
+        // and a leaf's leftOrFirst is a position in that reordered list. The sphere scenes have
+        // no triangles, so they get a single empty root that the shader never reads.
+        Bvh bvh = buildBvh(scene.triangles);
+        SceneBuffers sceneBuffers = uploadScene(device, physicalDevice, computeQueue, commandPool, scene, bvh);
 
         VkDescriptorSetLayout descriptorSetLayout = createDescriptorSetLayout(device);
         VkDescriptorPool descriptorPool = createDescriptorPool(device);
         VkDescriptorSet descriptorSet = createDescriptorSet(device, descriptorPool, descriptorSetLayout);
         updateDescriptorSet(device, descriptorSet, storageImage.view, accumImage.view,
                             sceneBuffers.triangles.buffer, sceneBuffers.materials.buffer,
-                            sceneBuffers.spheres.buffer);
+                            sceneBuffers.spheres.buffer, sceneBuffers.bvhNodes.buffer);
 
         VkPipelineLayout pipelineLayout = createPipelineLayout(device, descriptorSetLayout);
         VkShaderModule shaderModule = createShaderModule(device, "build/raytrace.comp.spv");

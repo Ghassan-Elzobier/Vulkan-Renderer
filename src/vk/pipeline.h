@@ -10,9 +10,9 @@ VkDescriptorSetLayout createDescriptorSetLayout(VkDevice device);
 VkDescriptorPool createDescriptorPool(VkDevice device);
 VkDescriptorSet createDescriptorSet(VkDevice device, VkDescriptorPool pool, VkDescriptorSetLayout layout);
 // Binding 0 is the output image, 1 the accumulation image, 2 the triangles, 3 the materials,
-// 4 the spheres.
+// 4 the spheres, 5 the BVH nodes.
 void updateDescriptorSet(VkDevice device, VkDescriptorSet set, VkImageView outputView, VkImageView accumView,
-                         VkBuffer triangles, VkBuffer materials, VkBuffer spheres);
+                         VkBuffer triangles, VkBuffer materials, VkBuffer spheres, VkBuffer bvhNodes);
 
 VkPipelineLayout createPipelineLayout(VkDevice device, VkDescriptorSetLayout descriptorSetLayout);
 VkShaderModule createShaderModule(VkDevice device, const std::string& filename);

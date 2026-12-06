@@ -39,6 +39,19 @@ struct Sphere {
 
 layout(std430, binding = 4) readonly buffer Spheres { Sphere spheres[]; };
 
+// The BVH over the triangles, built on the CPU (src/scene/bvh.h has the matching C++ struct).
+// 32 bytes and no padding: each vec3 starts on a 16-byte boundary and the uint after it fills
+// its last 4 bytes. A leaf (count > 0) owns triangles [leftOrFirst, leftOrFirst + count); an
+// inner node (count == 0) has its children at nodes leftOrFirst and leftOrFirst + 1.
+struct BvhNode {
+    vec3 boundsMin;
+    uint leftOrFirst;
+    vec3 boundsMax;
+    uint count;
+};
+
+layout(std430, binding = 5) readonly buffer BvhNodes { BvhNode bvhNodes[]; };
+
 layout(push_constant) uniform PushConstants {
     uint frameCount;
 } pc;

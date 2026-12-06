@@ -67,15 +67,16 @@ int main() {
 
         VkCommandPool commandPool = createCommandPool(device, indices.compute.value());
 
-        // The window draws the spheres scene (the pipeline's default SCENE).
-        SceneBuffers sceneBuffers = uploadScene(device, physicalDevice, computeQueue, commandPool, makeSpheresScene());
+        // The window draws the spheres scene (the pipeline's default SCENE), which has no
+        // triangles and so no BVH: an empty Bvh uploads one zeroed node the shader never reads.
+        SceneBuffers sceneBuffers = uploadScene(device, physicalDevice, computeQueue, commandPool, makeSpheresScene(), Bvh{});
 
         VkDescriptorSetLayout descriptorSetLayout = createDescriptorSetLayout(device);
         VkDescriptorPool descriptorPool = createDescriptorPool(device);
         VkDescriptorSet descriptorSet = createDescriptorSet(device, descriptorPool, descriptorSetLayout);
         updateDescriptorSet(device, descriptorSet, storageImage.view, accumImage.view,
                             sceneBuffers.triangles.buffer, sceneBuffers.materials.buffer,
-                            sceneBuffers.spheres.buffer);
+                            sceneBuffers.spheres.buffer, sceneBuffers.bvhNodes.buffer);
 
         VkPipelineLayout pipelineLayout = createPipelineLayout(device, descriptorSetLayout);
         VkShaderModule shaderModule = createShaderModule(device, "build/raytrace.comp.spv");
