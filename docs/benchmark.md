@@ -30,6 +30,29 @@ The two platforms choose the build type at different steps. Visual Studio keeps 
 
 The first command is needed once per build folder. After that, the build and run commands are enough, and CMake reconfigures itself if `CMakeLists.txt` changes.
 
+## Every number in the README
+
+One script per platform reruns everything the README reports. It builds Release, then:
+
+1. Renders the built-in triangles scene with brute force and with the BVH, and checks with `Image_Compare` that the two images match (RMSE at most 0.1).
+2. Times brute force and the BVH on the built-in triangles, and the BVH on Sponza and the dragon, with the windowless harness: 100 warm-up frames, then 1000 timed frames.
+3. Builds the tree for Sponza and the dragon with `Bvh_Check`, which reports the build time, size, depth and SAH cost and checks 1,000 rays against brute force.
+4. Renders the hero images into `reference/`, 1024 samples per pixel.
+
+Download the models first ([models.md](models.md)). The argument names the GPU in the file names.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\bench.ps1 -Device rx5700xt
+```
+
+```bash
+sh tools/bench.sh irisxe
+```
+
+The full output goes to `bench-<device>.txt`, which git ignores, and a summary prints at the end. A run takes a few minutes. For a quick trial, give a smaller image and fewer samples: `-Size 200x150 -Spp 16` on Windows, `sh tools/bench.sh irisxe 200x150 16` on Linux.
+
+The harness's `--brute-force` flag is what makes step 1 possible: it switches the tree off, so the shader tests every ray against every triangle. Keep it to small scenes. A single brute-force frame of Sponza takes long enough that Windows resets the GPU driver (TDR).
+
 ## Reading the output
 
 Sample output from a Release build on a laptop with Intel Iris Xe graphics (Linux, Wayland session):
@@ -39,7 +62,7 @@ GPU: Intel(R) Iris(R) Xe Graphics (TGL GT2), timestampPeriod: 52.0833ns
 Resolution: 800x600
 GPU: Intel(R) Iris(R) Xe Graphics (TGL GT2)
 Frames: 1000 (1 spp each, max 8 bounces)
-Dispatch avg 2.21395 ms, min1.67766 ms, max4.6437 ms
+Dispatch avg 2.21395 ms, min 1.67766 ms, max 4.6437 ms
 Mpaths/s: 216.807
 ```
 

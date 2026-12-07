@@ -61,6 +61,14 @@ void appendIcosphere(Scene& mesh, Vec3 center, float radius, int subdivisions, u
 // Every triangle gets `material`.
 void loadObj(Scene& mesh, const std::string& path, uint32_t material);
 
+// Reads the vertex positions and faces of a PLY file, ASCII or binary little-endian, and skips
+// every other property and element. This is the format of the Stanford 3D Scanning Repository,
+// so its models (the dragon's dragon_vrip.ply, the bunny) load without converting them first.
+void loadPly(Scene& mesh, const std::string& path, uint32_t material);
+
+// loadObj or loadPly, chosen by the file's extension (.obj or .ply).
+void loadModel(Scene& mesh, const std::string& path, uint32_t material);
+
 // Moves and scales the triangles from index `first` on so they fit a box of the given
 // height, centred on x and z at `base`, with their lowest point at base.y.
 void fitToBox(Scene& mesh, size_t first, Vec3 base, float height);
@@ -75,9 +83,17 @@ Scene makeGridScene();
 // matte sphere and a box, about 400 triangles, posed like the spheres scene.
 Scene makeTriangleScene();
 
-// An OBJ model, fitted to stand on the ground where the big metal sphere is, plus the
-// ground quad. Matte grey, since OBJ materials are not read.
-Scene makeObjScene(const std::string& objPath);
+// A model (.obj or .ply), scaled to 2.4 units along its longest side and standing on the ground
+// where the big metal sphere is, plus the ground quad. Matte grey, since the files' materials are
+// not read. For objects like the dragon.
+Scene makeModelScene(const std::string& path);
+
+// A model seen from the inside, for buildings like Crytek Sponza. The camera stays where it
+// always is (the origin, looking down -z), so the model moves instead: it is turned so its
+// longer side runs away from the camera, scaled to 30 units long, and placed so the camera stands
+// on its long centre line a little behind the middle, low down, as a person would. No ground
+// quad: the model has its own floor. Light comes from the sky, through whatever openings it has.
+Scene makeInteriorScene(const std::string& path);
 
 // The GPU layout, std430, matching `Triangle` and `Material` in shaders/raytrace.comp.
 // In std430 a vec3 is 16-byte aligned but 12 bytes long, so a 4-byte value fits after it.

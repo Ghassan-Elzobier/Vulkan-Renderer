@@ -29,6 +29,6 @@ void printReport(const GpuTimer& timer, const char* deviceName, VkExtent2D exten
     double pathsPerSec = double(extent.width) * extent.height / (avgMs / 1000.0);
     std::cout << "GPU: " << deviceName << "\n"
     << "Frames: " << timer.measured << " (1 spp each, max 8 bounces)\n"
-    << "Dispatch avg " << avgMs << " ms, min" << timer.minMs << " ms, max" << timer.maxMs << " ms\n"
+    << "Dispatch avg " << avgMs << " ms, min " << timer.minMs << " ms, max " << timer.maxMs << " ms\n"
     << "Mpaths/s: " << pathsPerSec / 1e6 << "\n";
 }
