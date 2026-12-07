@@ -16,6 +16,7 @@ void updateDescriptorSet(VkDevice device, VkDescriptorSet set, VkImageView outpu
 
 VkPipelineLayout createPipelineLayout(VkDevice device, VkDescriptorSetLayout descriptorSetLayout);
 VkShaderModule createShaderModule(VkDevice device, const std::string& filename);
-// scene sets the shader's SCENE specialization constant (constant_id 0), see raytrace.comp.
+// scene sets the shader's SCENE specialization constant (constant_id 0) and useBvh its USE_BVH
+// (constant_id 1): false tests every triangle, the brute-force reference. See raytrace.comp.
 VkPipeline createPipeline(VkDevice device, VkShaderModule shaderModule, VkPipelineLayout pipelineLayout,
-                          uint32_t scene = 0);
+                          uint32_t scene = 0, bool useBvh = true);

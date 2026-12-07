@@ -163,18 +163,22 @@ VkShaderModule createShaderModule(VkDevice device, const std::string& filename) 
 }
 
 VkPipeline createPipeline(VkDevice device, VkShaderModule shaderModule, VkPipelineLayout pipelineLayout,
-                          uint32_t scene) {
-    // One specialization constant: 4 bytes at offset 0 of the data, for constant_id 0.
-    VkSpecializationMapEntry sceneEntry{};
-    sceneEntry.constantID = 0;
-    sceneEntry.offset = 0;
-    sceneEntry.size = sizeof(uint32_t);
+                          uint32_t scene, bool useBvh) {
+    // Two specialization constants, 4 bytes each: SCENE (constant_id 0) at offset 0 of the data,
+    // USE_BVH (constant_id 1) at offset 4.
+    const uint32_t values[2] = {scene, useBvh ? 1u : 0u};
+    VkSpecializationMapEntry entries[2]{};
+    for (uint32_t i = 0; i < 2; i++) {
+        entries[i].constantID = i;
+        entries[i].offset = i * uint32_t(sizeof(uint32_t));
+        entries[i].size = sizeof(uint32_t);
+    }
 
     VkSpecializationInfo specialization{};
-    specialization.mapEntryCount = 1;
-    specialization.pMapEntries = &sceneEntry;
-    specialization.dataSize = sizeof(scene);
-    specialization.pData = &scene;
+    specialization.mapEntryCount = 2;
+    specialization.pMapEntries = entries;
+    specialization.dataSize = sizeof(values);
+    specialization.pData = values;
 
     VkPipelineShaderStageCreateInfo stageInfo{};
     stageInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;

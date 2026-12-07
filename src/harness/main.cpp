@@ -24,10 +24,13 @@
 // samples per pixel, so the saved image never depends on the timer's frame counts, and saves it.
 //
 // Usage: Ray_Tracing_Harness [--scene spheres|grid|triangles] [--model file.obj|file.ply] [--inside]
-//                            [--spp N] [--out file.png|file.ppm] [--size WIDTHxHEIGHT] [--skip-timing]
+//                            [--brute-force] [--spp N] [--out file.png|file.ppm] [--size WIDTHxHEIGHT]
+//                            [--skip-timing]
 // --model traces that model instead of the built-in triangles (implies --scene triangles): on the
 // ground in front of the camera, or with --inside from within it, for buildings like Sponza.
-// --obj is the old name of --model and still works.
+// --obj is the old name of --model and still works. --brute-force tests every triangle instead of
+// walking the BVH: the reference for checking and timing the BVH. Keep it to small scenes, since a
+// frame of a big model takes long enough for Windows to reset the GPU driver.
 
 namespace {
 
@@ -40,6 +43,7 @@ struct Options {
     std::string outPath = "harness.png";
     std::string modelPath; // empty: the built-in triangle scene
     bool inside = false;   // view the model from inside (makeInteriorScene)
+    bool bruteForce = false; // test every triangle instead of walking the BVH
     VkExtent2D extent{800, 600}; // the window's size, so the numbers compare like with like
     uint32_t scene = 0;
     uint32_t samplesPerPixel = 1024;
@@ -75,6 +79,8 @@ Options parseOptions(int argc, char** argv) {
             options.scene = kSceneTriangles;
         } else if (arg == "--inside") {
             options.inside = true;
+        } else if (arg == "--brute-force") {
+            options.bruteForce = true;
         } else if (arg == "--spp" && i + 1 < argc) {
             const long spp = std::strtol(argv[++i], nullptr, 10);
             if (spp <= 0) {
@@ -208,7 +214,8 @@ int main(int argc, char** argv) {
 
         VkPipelineLayout pipelineLayout = createPipelineLayout(device, descriptorSetLayout);
         VkShaderModule shaderModule = createShaderModule(device, "build/raytrace.comp.spv");
-        VkPipeline computePipeline = createPipeline(device, shaderModule, pipelineLayout, options.scene);
+        VkPipeline computePipeline = createPipeline(device, shaderModule, pipelineLayout, options.scene,
+                                                    !options.bruteForce);
         vkDestroyShaderModule(device, shaderModule, nullptr);
 
         VkCommandBuffer commandBuffer = createCommandBuffer(device, commandPool);
@@ -234,7 +241,8 @@ int main(int argc, char** argv) {
                   << ", scene: " << kSceneNames[options.scene];
         if (options.scene == kSceneTriangles) {
             std::cout << " (" << scene.triangles.size() << " triangles"
-                      << (options.modelPath.empty() ? "" : ", " + options.modelPath) << ")";
+                      << (options.modelPath.empty() ? "" : ", " + options.modelPath) << ")"
+                      << (options.bruteForce ? ", brute force" : ", BVH");
         }
         std::cout << "\n";
 
