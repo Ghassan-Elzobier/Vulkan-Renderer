@@ -3,6 +3,7 @@
 // Exits 0 when every ray agrees, 1 when any differ, 2 on an error.
 //
 // Usage: Bvh_Check [--model file.obj|file.ply] [--rays N] [--bins N]   (--obj is the old name of --model)
+// Without --model it checks three built-in meshes (what ctest runs); with --model, only that model.
 
 #include "scene/bvh.h"
 #include "scene/mesh.h"
@@ -123,30 +124,30 @@ int main(int argc, char** argv) {
         }
 
         uint32_t mismatches = 0;
-        mismatches += check("triangles scene", makeTriangleScene().triangles, rayCount, bins);
-
-        Scene dense;
-        appendIcosphere(dense, {0, 0, 0}, 1.0f, 5, 0); // 20480 triangles, all the same size
-        mismatches += check("icosphere", dense.triangles, rayCount, bins);
-
-        // Many separate shapes of very different sizes: where a good split matters most.
-        Scene clutter;
-        Rng rng{777u};
-        for (int i = 0; i < 200; i++) {
-            const Vec3 c{rng.range(-10, 10), rng.range(-10, 10), rng.range(-10, 10)};
-            const float r = 0.05f + 0.6f * rng.next() * rng.next();
-            if (i % 3 == 0) {
-                appendBox(clutter, c - Vec3{r, r, r}, c + Vec3{r, r, r}, 0);
-            } else {
-                appendIcosphere(clutter, c, r, i % 2 + 1, 0); // 80 or 320 triangles
-            }
-        }
-        mismatches += check("clutter", clutter.triangles, rayCount, bins);
-
         if (!modelPath.empty()) {
             Scene model;
             loadModel(model, modelPath, 0);
             mismatches += check(modelPath, model.triangles, rayCount, bins);
+        } else {
+            mismatches += check("triangles scene", makeTriangleScene().triangles, rayCount, bins);
+
+            Scene dense;
+            appendIcosphere(dense, {0, 0, 0}, 1.0f, 5, 0); // 20480 triangles, all the same size
+            mismatches += check("icosphere", dense.triangles, rayCount, bins);
+
+            // Many separate shapes of very different sizes: where a good split matters most.
+            Scene clutter;
+            Rng rng{777u};
+            for (int i = 0; i < 200; i++) {
+                const Vec3 c{rng.range(-10, 10), rng.range(-10, 10), rng.range(-10, 10)};
+                const float r = 0.05f + 0.6f * rng.next() * rng.next();
+                if (i % 3 == 0) {
+                    appendBox(clutter, c - Vec3{r, r, r}, c + Vec3{r, r, r}, 0);
+                } else {
+                    appendIcosphere(clutter, c, r, i % 2 + 1, 0); // 80 or 320 triangles
+                }
+            }
+            mismatches += check("clutter", clutter.triangles, rayCount, bins);
         }
 
         std::printf(mismatches == 0 ? "PASS\n" : "FAIL: %u rays disagree\n", mismatches);

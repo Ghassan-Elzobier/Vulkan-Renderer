@@ -6,7 +6,7 @@ A path tracer written from scratch in C++20 and Vulkan 1.3 compute shaders (GLSL
 
 ## Results
 
-Millions of paths per second at 800x600, one sample per pixel and at most 8 bounces. Each number is the average GPU time of the trace dispatch over 1,000 frames, after 100 warm-up frames, measured with GPU timestamp queries in the windowless harness.
+Millions of paths per second at 800x600, one sample per pixel and at most 8 bounces. Each number comes from the average GPU time of the trace dispatch over 1,000 frames, after 100 warm-up frames, measured with GPU timestamp queries in the windowless harness. One script per platform reruns every number on this page ([docs/benchmark.md](docs/benchmark.md#every-number-in-the-readme)).
 
 | Scene | Triangles | RX 5700 XT, brute force | RX 5700 XT, BVH | Iris Xe, brute force | Iris Xe, BVH |
 |---|---:|---:|---:|---:|---:|
@@ -33,7 +33,7 @@ Building the BVH on the CPU, measured with `Bvh_Check`:
 
 **Traversing the BVH (GPU).** GLSL has no recursion, so each invocation walks the tree with a small fixed-size stack of nodes still to open. It pops a node. At a leaf it tests the leaf's few triangles. At an inner node it tests both children's boxes with the slab test and pushes the ones the ray hits, pushing the nearer one last so that it's opened first. A box that starts beyond the closest triangle found so far is never pushed. That's why opening the near side first pays off: an early close hit makes whole far subtrees drop out.
 
-**Checking it.** `Bvh_Check` fires random rays through the CPU BVH and through brute force and requires the same hit for every ray, including on Sponza. Every GPU change is compared with reference images by RMSE (`Image_Compare`). The GPU traversal renders the built-in triangles scene bit for bit the same as brute force (RMSE 0). The thresholds and measured values are in [reference/README.md](reference/README.md).
+**Checking it.** `Bvh_Check` fires random rays through the CPU BVH and through brute force and requires the same hit for every ray, including on Sponza. Every GPU change is compared with reference images by RMSE (`Image_Compare`). The GPU traversal draws the built-in triangles scene the way brute force does: on lavapipe at 800x600 and 1,024 samples per pixel, 4 of its 480,000 pixels differ, each by 1 step in 255 (RMSE 0.0017). The thresholds and measured values are in [reference/README.md](reference/README.md).
 
 ## Building and running
 
@@ -46,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File tools\fetch_models.ps1
 .\build\Release\Ray_Tracing_Harness.exe --model models\sponza.obj --inside --out sponza.png
 ```
 
-- [docs/benchmark.md](docs/benchmark.md) covers prerequisites, Linux, reading the output and getting consistent numbers.
+- [docs/benchmark.md](docs/benchmark.md) covers prerequisites, Linux, reading the output, getting consistent numbers and the scripts that rerun the numbers above.
 - [docs/models.md](docs/models.md) covers the large models, where they come from and the harness options for them.
 
 ## Hardware
@@ -68,7 +68,7 @@ Neither GPU has hardware ray tracing, so the traversal runs as ordinary compute 
 | `src/render/` | Recording a frame, and uploading a scene into storage buffers |
 | `src/bench/` | GPU timestamp timing |
 | `src/harness/` | The windowless harness used for every benchmark and reference image |
-| `tools/` | `Bvh_Check`, `Image_Compare` and the model download scripts |
+| `tools/` | `Bvh_Check`, `Image_Compare`, the benchmark scripts and the model download scripts |
 
 ## Next
 

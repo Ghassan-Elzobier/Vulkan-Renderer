@@ -23,7 +23,7 @@ Windows blocks `.ps1` scripts by default, which is why the first command starts 
 
 ## Rendering them
 
-These scenes need the GPU BVH traversal. Without it the shader tests every ray against every triangle. On lavapipe in the cloud, two samples of an 80x60 Sponza image took 16 seconds. On Windows, a single dispatch that runs for more than about 2 seconds makes the driver reset the GPU (TDR).
+These scenes need the GPU BVH traversal, which the harness uses by default. `--brute-force` switches it off and tests every ray against every triangle, which is only for small scenes. On lavapipe in the cloud, two brute-force samples of an 80x60 Sponza image took 16 seconds. On Windows, a single dispatch that runs for more than about 2 seconds makes the driver reset the GPU (TDR).
 
 ```powershell
 .\build\Release\Ray_Tracing_Harness.exe --model models\sponza.obj --inside --out sponza.png
