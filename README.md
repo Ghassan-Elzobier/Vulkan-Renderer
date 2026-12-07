@@ -31,9 +31,9 @@ Building the BVH on the CPU, measured with `Bvh_Check`:
 
 **Building the BVH (CPU).** The build splits the triangles in two over and over. For each node and each axis, it drops the triangles into 16 bins by centroid, keeping a count and a box per bin. Running totals from both ends then give the left and right side of all 15 planes between the bins, without reading the triangles again. The build keeps the cheapest of the 45 planes by SAH cost, or makes a leaf when splitting would cost more than testing the node's triangles directly. Nodes are 32 bytes: a box, plus one index that points either at the node's two children (stored side by side) or at its first triangle. The triangles are reordered so that each leaf's triangles sit next to each other in memory.
 
-**Traversing the BVH (GPU).** <!-- TBD: written once the traversal is done, in Ghassan's words: the stack, the slab test, nearer child first, and why far boxes get skipped. -->
+**Traversing the BVH (GPU).** GLSL has no recursion, so each invocation walks the tree with a small fixed-size stack of nodes still to open. It pops a node. At a leaf it tests the leaf's few triangles. At an inner node it tests both children's boxes with the slab test and pushes the ones the ray hits, pushing the nearer one last so that it's opened first. A box that starts beyond the closest triangle found so far is never pushed. That's why opening the near side first pays off: an early close hit makes whole far subtrees drop out.
 
-**Checking it.** `Bvh_Check` fires random rays through the CPU BVH and through brute force and requires the same hit for every ray, including on Sponza. Every GPU change is compared with reference images by RMSE (`Image_Compare`). The thresholds and measured values are in [reference/README.md](reference/README.md).
+**Checking it.** `Bvh_Check` fires random rays through the CPU BVH and through brute force and requires the same hit for every ray, including on Sponza. Every GPU change is compared with reference images by RMSE (`Image_Compare`). The GPU traversal renders the built-in triangles scene bit for bit the same as brute force (RMSE 0). The thresholds and measured values are in [reference/README.md](reference/README.md).
 
 ## Building and running
 
