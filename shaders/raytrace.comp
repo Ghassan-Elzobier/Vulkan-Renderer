@@ -329,12 +329,19 @@ void main() {
         color *= hit.albedo;
         rayOrigin = hit.point;
 
+        vec3 scattered;
         if (hit.material == LAMBERTIAN) {
-            rayDirection = normalize(hit.normal + randomUnitVector());
+            scattered = hit.normal + randomUnitVector();
         } else {
-            rayDirection = normalize(reflect(rayDirection, hit.normal)
-                                     + hit.fuzz * randomUnitVector());
+            scattered = reflect(rayDirection, hit.normal) + hit.fuzz * randomUnitVector();
         }
+        // The sum can cancel to zero: randomUnitVector's fallback (0, 1, 0) does it exactly on
+        // a surface that faces straight down. Normalizing zero gives NaN, which would spoil the
+        // pixel's sum for good, so bounce along the normal instead.
+        if (dot(scattered, scattered) < 1e-8) {
+            scattered = hit.normal;
+        }
+        rayDirection = normalize(scattered);
     }
 
     vec3 accumulated = color;
