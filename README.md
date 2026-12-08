@@ -16,7 +16,7 @@ Millions of paths per second at 800x600, one sample per pixel and at most 8 boun
 | Scene | Triangles | RX 5700 XT, brute force | RX 5700 XT, BVH | Iris Xe, brute force | Iris Xe, BVH |
 |---|---:|---:|---:|---:|---:|
 | Built-in triangles | 414 | 88.8 | 429 | TBD | TBD |
-| Crytek Sponza | 262,267 | too slow ¹ | TBD | too slow ¹ | TBD |
+| Crytek Sponza | 262,267 | too slow ¹ | 13.0 | too slow ¹ | TBD |
 | Stanford Dragon | 871,414 | too slow ¹ | 158 | too slow ¹ | TBD |
 
 ¹ Brute force tests every ray against every triangle. At this size a single frame takes long enough that Windows resets the GPU driver (TDR).
