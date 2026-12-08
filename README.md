@@ -15,13 +15,13 @@ Millions of paths per second at 800x600, one sample per pixel and at most 8 boun
 
 | Scene | Triangles | RX 5700 XT, brute force | RX 5700 XT, BVH | Iris Xe, brute force | Iris Xe, BVH |
 |---|---:|---:|---:|---:|---:|
-| Built-in triangles | 414 | 88.8 | 429 | TBD | TBD |
-| Crytek Sponza | 262,267 | too slow ¹ | 13.0 | too slow ¹ | TBD |
-| Stanford Dragon | 871,414 | too slow ¹ | 158 | too slow ¹ | TBD |
+| Built-in triangles | 414 | 88.8 | 429 | 7.17 | 60.2 |
+| Crytek Sponza | 262,267 | too slow ¹ | 13.0 | too slow ¹ | 1.55 |
+| Stanford Dragon | 871,414 | too slow ¹ | 158 | too slow ¹ | 31.4 |
 
-¹ Brute force tests every ray against every triangle. At this size a single frame takes long enough that Windows resets the GPU driver (TDR).
+¹ Brute force tests every ray against every triangle. Scaling the built-in scene's brute-force time by the triangle count, one frame would take roughly 3 s for Sponza and 11 s for the dragon on the RX 5700 XT, and 40 s and 140 s on the Iris Xe. Windows resets the GPU driver after 2 s (TDR).
 
-With the tree, the dragon has 2,100 times as many triangles as the built-in scene, yet its paths trace only 2.7 times slower.
+On the built-in scene, the tree makes tracing 4.8 times faster than brute force on the RX 5700 XT and 8.4 times faster on the Iris Xe. With the tree, the dragon has 2,100 times as many triangles as the built-in scene, yet its paths trace only 2.7 times slower on the RX 5700 XT and 1.9 times slower on the Iris Xe.
 
 Building the BVH on the desktop's CPU (one thread), measured with `Bvh_Check`:
 
@@ -42,7 +42,7 @@ Building the BVH on the desktop's CPU (one thread), measured with `Bvh_Check`:
 
 **Traversing the BVH (GPU).** GLSL has no recursion, so each invocation walks the tree with a small fixed-size stack of nodes still to open. It pops a node. At a leaf it tests the leaf's few triangles. At an inner node it tests both children's boxes with the slab test and pushes the ones the ray hits, pushing the nearer one last so that it's opened first. A box that starts beyond the closest triangle found so far is never pushed. That's why opening the near side first pays off: an early close hit makes whole far subtrees drop out.
 
-**Checking it.** `Bvh_Check` fires random rays through the CPU BVH and through brute force and requires the same hit for every ray, including on Sponza. Every GPU change is compared with reference images by RMSE (`Image_Compare`). The GPU traversal draws the built-in triangles scene the way brute force does: at 800x600 and 1,024 samples per pixel the two images differ by RMSE 0.0019 on the RX 5700 XT and 0.0017 on lavapipe, where that is 4 of the 480,000 pixels off by 1 step in 255. The thresholds and measured values are in [reference/README.md](reference/README.md).
+**Checking it.** `Bvh_Check` fires random rays through the CPU BVH and through brute force and requires the same hit for every ray, including on Sponza. Every GPU change is compared with reference images by RMSE (`Image_Compare`). The GPU traversal draws the built-in triangles scene the way brute force does: at 800x600 and 1,024 samples per pixel the two images differ by RMSE 0.0019 on the RX 5700 XT (5 of the 480,000 pixels off by 1 step in 255), 0.0008 on the Iris Xe (1 pixel) and 0.0017 on lavapipe (4 pixels). The thresholds and measured values are in [reference/README.md](reference/README.md).
 
 ## Building and running
 
