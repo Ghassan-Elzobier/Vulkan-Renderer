@@ -66,6 +66,8 @@ exits 0 on pass, 1 on fail, 2 on error.
 | lavapipe spheres, hard-coded vs storage-buffer spheres | 0.0046 | - | 0.006% |
 | lavapipe grid, hard-coded vs storage-buffer spheres | 0.0069 | - | 0.014% |
 | lavapipe triangles, BVH vs brute force | 0.0017 | 1 | 4 pixels (0.0008%) |
+| RX 5700 XT triangles, BVH vs brute force | 0.0019 | 1 | 5 pixels (0.001%) |
+| Iris Xe triangles, BVH vs brute force | 0.0008 | 1 | 1 pixel (0.0002%) |
 
 ## Timing at these settings (harness, 800x600, 1 spp per frame, 1000 measured frames)
 
